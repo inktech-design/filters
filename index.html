@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Friday Filters Flow Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="prototype-shell" aria-label="Filters redesign prototype">
+      <section class="table-surface">
+        <header class="top-toolbar">
+          <div class="toolbar-left">
+            <div class="filter-anchor">
+              <button
+                class="filter-button"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded="false"
+                data-filter-button
+              >
+                <span>Filters</span>
+                <span class="filter-icon" aria-hidden="true"></span>
+                <span class="filter-badge" data-filter-badge hidden>0</span>
+              </button>
+
+              <div class="category-menu" data-category-menu hidden>
+                <div class="category-list" data-category-list></div>
+                <div class="menu-footer">
+                  <button class="text-button danger" type="button" data-reset-categories>
+                    Reset
+                  </button>
+                  <span class="footer-divider" aria-hidden="true"></span>
+                  <button class="text-button primary" type="button" data-close-categories>
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <label class="search-control" aria-label="Find bet by its ID">
+              <span aria-hidden="true"></span>
+              <input type="search" placeholder="Find the bet by its ID" data-search-input />
+            </label>
+          </div>
+        </header>
+
+        <section class="chip-row" aria-label="Selected filters" data-chip-row hidden></section>
+
+        <section class="data-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Head Column</th>
+                  <th>Head Column</th>
+                  <th>Head Column</th>
+                  <th>Head Column</th>
+                  <th>Head Column</th>
+                </tr>
+              </thead>
+              <tbody data-table-body></tbody>
+            </table>
+          </div>
+          <div class="loading-row">
+            <span class="tiny-spinner" aria-hidden="true"></span>
+            <span>Loading information</span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
