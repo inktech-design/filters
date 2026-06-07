@@ -1,405 +1,481 @@
-const filterGroups = {
-  quick: [
-    {
-      id: "needs-reply",
-      label: "Needs reply",
-      description: "Unread or waiting on you",
-      predicate: (item) => item.status === "Unread" || item.status === "Waiting",
-    },
-    {
-      id: "due-today",
-      label: "Due today",
-      description: "Time-sensitive work",
-      predicate: (item) => item.due === "Today",
-    },
-    {
-      id: "vip",
-      label: "VIP",
-      description: "High priority senders",
-      predicate: (item) => item.priority === "High",
-    },
-    {
-      id: "follow-up",
-      label: "Follow up",
-      description: "Open threads to close",
-      predicate: (item) => item.status === "Open" || item.status === "Waiting",
-    },
-  ],
-  status: [
-    { id: "unread", label: "Unread", value: "Unread" },
-    { id: "open", label: "Open", value: "Open" },
-    { id: "waiting", label: "Waiting", value: "Waiting" },
-    { id: "done", label: "Done", value: "Done" },
-  ],
-  priority: [
-    { id: "high", label: "High", value: "High" },
-    { id: "medium", label: "Medium", value: "Medium" },
-    { id: "low", label: "Low", value: "Low" },
-  ],
-  assignee: [
-    { id: "maya", label: "Maya", role: "Design", initials: "MR" },
-    { id: "noah", label: "Noah", role: "Product", initials: "NP" },
-    { id: "ava", label: "Ava", role: "Support", initials: "AS" },
-  ],
-};
-
-const conversations = [
+const categories = [
   {
-    id: 1,
-    title: "Approve updated onboarding flow",
-    preview: "Maya shared a second pass with compact filter states.",
-    status: "Unread",
-    priority: "High",
-    assignee: "maya",
-    due: "Today",
+    id: "player",
+    label: "Player",
+    type: "search-list",
+    searchPlaceholder: "Search player",
+    options: [
+      "1-Player Doyle Brunson",
+      "2-Player Kenny Rogers",
+      "3-Player Amarillo Slim",
+      "4-Player Doyle Brunson",
+      "5-Player Kenny Rogers",
+      "6-Player Amarillo Slim",
+      "7-Player Doyle Brunson",
+      "8-Player Kenny Rogers",
+      "9-Player Amarillo Slim",
+      "10-Player Doyle Brunson",
+    ],
   },
   {
-    id: 2,
-    title: "Vendor contract follow-up",
-    preview: "Legal needs the final redlines before the weekly review.",
-    status: "Waiting",
-    priority: "High",
-    assignee: "noah",
-    due: "Tomorrow",
+    id: "period",
+    label: "Period",
+    type: "date",
+    presets: ["Today", "Yesterday", "Last 7 days", "This month"],
   },
   {
-    id: 3,
-    title: "Customer import edge cases",
-    preview: "Ava tagged several records that need product confirmation.",
-    status: "Open",
-    priority: "Medium",
-    assignee: "ava",
-    due: "Today",
+    id: "betType",
+    label: "Bet Type",
+    type: "list",
+    options: ["Single", "Combo", "System", "Live"],
   },
   {
-    id: 4,
-    title: "Launch checklist cleanup",
-    preview: "Archive old checklist items and close the completed launch thread.",
-    status: "Done",
-    priority: "Low",
-    assignee: "maya",
-    due: "Next week",
+    id: "currency",
+    label: "Currency",
+    type: "list",
+    options: ["USD", "EUR", "GBP", "CAD"],
   },
   {
-    id: 5,
-    title: "Enterprise renewal prep",
-    preview: "Noah asked for a filtered view of blockers by owner.",
-    status: "Unread",
-    priority: "High",
-    assignee: "noah",
-    due: "Today",
+    id: "currentStatus",
+    label: "Current Status",
+    type: "list",
+    options: ["Pending", "Won", "Lost", "Cancelled"],
   },
   {
-    id: 6,
-    title: "Bug bash triage",
-    preview: "Support notes are ready for review after the morning sweep.",
-    status: "Open",
-    priority: "Medium",
-    assignee: "ava",
-    due: "Friday",
+    id: "historicalStatus",
+    label: "Historical Status",
+    type: "list",
+    options: ["Opened", "Settled", "Returned", "Archived"],
   },
   {
-    id: 7,
-    title: "Research synthesis",
-    preview: "Maya added clips from the filter usability study.",
-    status: "Waiting",
-    priority: "Medium",
-    assignee: "maya",
-    due: "Tomorrow",
-  },
-  {
-    id: 8,
-    title: "Data export question",
-    preview: "A customer asked whether filters are included in saved exports.",
-    status: "Unread",
-    priority: "Low",
-    assignee: "ava",
-    due: "Next week",
+    id: "eventId",
+    label: "Event ID",
+    type: "search-list",
+    searchPlaceholder: "Search event ID",
+    options: ["EV-4482", "EV-4483", "EV-4484", "EV-4485", "EV-4486"],
   },
 ];
 
+const tableRows = Array.from({ length: 20 }, (_, index) => {
+  const players = categories[0].options;
+  const betTypes = categories[2].options;
+  const currencies = categories[3].options;
+  const statuses = categories[4].options;
+  const historicalStatuses = categories[5].options;
+  const eventIds = categories[6].options;
+
+  return {
+    id: "13579246805",
+    player: players[index % players.length],
+    playerName: "Payer Name",
+    url: `https://bettingbusinessmedia.com/15H4zQnR3wk8BSyHrOUEMD/Admin-?t=C-Draft?node-id=4428-45385&f=${index + 1}&n=NsReMDM9IaO5O-O`,
+    status: statuses[index % statuses.length],
+    date: "June 20, 2026",
+    betType: betTypes[index % betTypes.length],
+    currency: currencies[index % currencies.length],
+    historicalStatus: historicalStatuses[index % historicalStatuses.length],
+    eventId: eventIds[index % eventIds.length],
+  };
+});
+
 const state = {
-  applied: createEmptySelection(),
-  draft: createEmptySelection(),
-  isPanelOpen: false,
+  categoryMenuOpen: false,
+  selectedCategories: new Set(),
+  activePopover: null,
+  values: Object.fromEntries(
+    categories.map((category) => [
+      category.id,
+      category.type === "date"
+        ? { preset: "", from: "", to: "" }
+        : { selected: new Set(), query: "" },
+    ]),
+  ),
+  tableQuery: "",
 };
 
 const elements = {
-  activeFilters: document.querySelector("[data-active-filters]"),
-  applyButton: document.querySelector("[data-apply-filters]"),
-  clearDraftButton: document.querySelector("[data-clear-draft]"),
-  closePanelButton: document.querySelector("[data-close-panel]"),
-  conversationList: document.querySelector("[data-conversation-list]"),
-  draftSummary: document.querySelector("[data-draft-summary]"),
-  filterCount: document.querySelector("[data-filter-count]"),
-  groups: document.querySelectorAll("[data-filter-group]"),
-  panel: document.querySelector("[data-filter-panel]"),
-  previewCount: document.querySelector("[data-preview-count]"),
-  resetAllButton: document.querySelector("[data-reset-all]"),
-  resultCount: document.querySelector("[data-result-count]"),
-  resultSummary: document.querySelector("[data-result-summary]"),
-  scrim: document.querySelector("[data-scrim]"),
-  trigger: document.querySelector("[data-filter-trigger]"),
+  categoryList: document.querySelector("[data-category-list]"),
+  categoryMenu: document.querySelector("[data-category-menu]"),
+  chipRow: document.querySelector("[data-chip-row]"),
+  closeCategories: document.querySelector("[data-close-categories]"),
+  filterBadge: document.querySelector("[data-filter-badge]"),
+  filterButton: document.querySelector("[data-filter-button]"),
+  resetCategories: document.querySelector("[data-reset-categories]"),
+  searchInput: document.querySelector("[data-search-input]"),
+  tableBody: document.querySelector("[data-table-body]"),
 };
 
-renderFilterControls();
-renderAppliedState();
-renderResults();
+renderCategoryMenu();
+renderChips();
+renderTable();
 
-elements.trigger.addEventListener("click", openPanel);
-elements.closePanelButton.addEventListener("click", closePanel);
-elements.scrim.addEventListener("click", closePanel);
-elements.clearDraftButton.addEventListener("click", () => {
-  state.draft = createEmptySelection();
-  renderDraftState();
+elements.filterButton.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setCategoryMenuOpen(!state.categoryMenuOpen);
+  state.activePopover = null;
+  renderChips();
 });
-elements.applyButton.addEventListener("click", () => {
-  state.applied = cloneSelection(state.draft);
-  renderAppliedState();
-  renderResults();
-  closePanel();
+
+elements.closeCategories.addEventListener("click", () => setCategoryMenuOpen(false));
+elements.resetCategories.addEventListener("click", () => {
+  state.selectedCategories.clear();
+  state.activePopover = null;
+  resetAllValues();
+  setCategoryMenuOpen(false);
+  renderChips();
+  renderTable();
 });
-elements.resetAllButton.addEventListener("click", () => {
-  state.applied = createEmptySelection();
-  state.draft = createEmptySelection();
-  renderAppliedState();
-  renderDraftState();
-  renderResults();
+
+elements.searchInput.addEventListener("input", (event) => {
+  state.tableQuery = event.target.value.trim().toLowerCase();
+  renderTable();
+});
+
+document.addEventListener("click", (event) => {
+  const isInsideMenu = event.target.closest("[data-category-menu]");
+  const isFilterButton = event.target.closest("[data-filter-button]");
+  const isInsideChip = event.target.closest("[data-chip-anchor]");
+
+  if (!isInsideMenu && !isFilterButton) {
+    setCategoryMenuOpen(false);
+  }
+
+  if (!isInsideChip) {
+    state.activePopover = null;
+    renderChips();
+  }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && state.isPanelOpen) {
-    closePanel();
+  if (event.key === "Escape") {
+    setCategoryMenuOpen(false);
+    state.activePopover = null;
+    renderChips();
   }
 });
 
-function createEmptySelection() {
-  return {
-    quick: new Set(),
-    status: new Set(),
-    priority: new Set(),
-    assignee: new Set(),
-  };
-}
-
-function cloneSelection(selection) {
-  return Object.fromEntries(
-    Object.entries(selection).map(([group, selected]) => [group, new Set(selected)]),
-  );
-}
-
-function renderFilterControls() {
-  elements.groups.forEach((groupElement) => {
-    const group = groupElement.dataset.filterGroup;
-    groupElement.innerHTML = filterGroups[group]
-      .map((option) => getOptionMarkup(group, option))
-      .join("");
-
-    groupElement.querySelectorAll("button").forEach((button) => {
-      button.addEventListener("click", () => {
-        toggleDraftOption(button.dataset.group, button.dataset.option);
-      });
-    });
-  });
-}
-
-function getOptionMarkup(group, option) {
-  if (group === "quick") {
-    return `
-      <button class="quick-option" type="button" aria-pressed="false" data-group="${group}" data-option="${option.id}">
-        <strong>${option.label}</strong>
-        <span>${option.description}</span>
-      </button>
-    `;
-  }
-
-  if (group === "assignee") {
-    return `
-      <button class="person-option" type="button" aria-pressed="false" data-group="${group}" data-option="${option.id}">
-        <span class="avatar" aria-hidden="true">${option.initials}</span>
-        <span class="person-copy">
-          <strong>${option.label}</strong>
-          <span>${option.role}</span>
-        </span>
-        <span class="checkmark" aria-hidden="true">&#10003;</span>
-      </button>
-    `;
-  }
-
-  return `
-    <button class="option-chip" type="button" aria-pressed="false" data-group="${group}" data-option="${option.id}">
-      <strong>${option.label}</strong>
-      <span class="checkmark" aria-hidden="true">&#10003;</span>
-    </button>
-  `;
-}
-
-function toggleDraftOption(group, optionId) {
-  const selected = state.draft[group];
-
-  if (selected.has(optionId)) {
-    selected.delete(optionId);
-  } else {
-    selected.add(optionId);
-  }
-
-  renderDraftState();
-}
-
-function openPanel() {
-  state.draft = cloneSelection(state.applied);
-  state.isPanelOpen = true;
-
-  elements.panel.hidden = false;
-  elements.scrim.hidden = false;
-
-  requestAnimationFrame(() => {
-    elements.panel.classList.add("is-open");
-    elements.scrim.classList.add("is-visible");
-    elements.trigger.setAttribute("aria-expanded", "true");
-    renderDraftState();
-    focusFirstSelectedOrPanel();
-  });
-}
-
-function closePanel() {
-  state.isPanelOpen = false;
-  elements.panel.classList.remove("is-open");
-  elements.scrim.classList.remove("is-visible");
-  elements.trigger.setAttribute("aria-expanded", "false");
-
-  window.setTimeout(() => {
-    if (!state.isPanelOpen) {
-      elements.panel.hidden = true;
-      elements.scrim.hidden = true;
-      elements.trigger.focus();
-    }
-  }, 240);
-}
-
-function focusFirstSelectedOrPanel() {
-  const selectedButton = elements.panel.querySelector('[aria-pressed="true"]');
-  const fallbackButton = elements.panel.querySelector("button");
-  (selectedButton || fallbackButton).focus();
-}
-
-function renderDraftState() {
-  const selectedCount = countSelected(state.draft);
-  elements.draftSummary.textContent = `${selectedCount} selected`;
-  elements.previewCount.textContent = filterItems(state.draft).length;
-
-  elements.groups.forEach((groupElement) => {
-    const group = groupElement.dataset.filterGroup;
-
-    groupElement.querySelectorAll("button").forEach((button) => {
-      const isSelected = state.draft[group].has(button.dataset.option);
-      button.setAttribute("aria-pressed", String(isSelected));
-    });
-  });
-}
-
-function renderAppliedState() {
-  const selectedOptions = getSelectedOptions(state.applied);
-  const activeCount = selectedOptions.length;
-  elements.filterCount.hidden = activeCount === 0;
-  elements.filterCount.textContent = activeCount;
-
-  if (!selectedOptions.length) {
-    elements.activeFilters.innerHTML = '<span class="empty-state">No filters applied</span>';
-    return;
-  }
-
-  elements.activeFilters.innerHTML = selectedOptions
+function renderCategoryMenu() {
+  elements.categoryList.innerHTML = categories
     .map(
-      ({ group, option }) => `
-        <span class="active-chip">
-          ${option.label}
-          <button type="button" aria-label="Remove ${option.label}" data-remove-group="${group}" data-remove-option="${option.id}">&times;</button>
-        </span>
+      (category) => `
+        <label class="checkbox-row">
+          <input type="checkbox" value="${category.id}" ${state.selectedCategories.has(category.id) ? "checked" : ""} />
+          <span class="box" aria-hidden="true">&#10003;</span>
+          <span>${category.label}</span>
+        </label>
       `,
     )
     .join("");
 
-  elements.activeFilters.querySelectorAll("button").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.applied[button.dataset.removeGroup].delete(button.dataset.removeOption);
-      renderAppliedState();
-      renderResults();
+  elements.categoryList.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        state.selectedCategories.add(input.value);
+      } else {
+        state.selectedCategories.delete(input.value);
+        state.activePopover = state.activePopover === input.value ? null : state.activePopover;
+        resetCategoryValue(input.value);
+      }
+
+      renderCategoryMenu();
+      renderChips();
+      renderTable();
     });
   });
 }
 
-function renderResults() {
-  const filteredItems = filterItems(state.applied);
-  const activeCount = countSelected(state.applied);
-  elements.resultCount.textContent = filteredItems.length;
-  elements.resultSummary.textContent = activeCount
-    ? `Showing ${filteredItems.length} filtered conversation${filteredItems.length === 1 ? "" : "s"}`
-    : "Showing all conversations";
+function renderChips() {
+  const selectedCategories = categories.filter((category) =>
+    state.selectedCategories.has(category.id),
+  );
 
-  if (!filteredItems.length) {
-    elements.conversationList.innerHTML =
-      '<div class="empty-results">No conversations match this combination. Remove a filter or clear all to widen the results.</div>';
+  elements.chipRow.hidden = selectedCategories.length === 0;
+  elements.filterBadge.hidden = selectedCategories.length === 0;
+  elements.filterBadge.textContent = selectedCategories.length;
+
+  if (!selectedCategories.length) {
+    elements.chipRow.innerHTML = "";
     return;
   }
 
-  elements.conversationList.innerHTML = filteredItems.map(getConversationMarkup).join("");
+  elements.chipRow.innerHTML = selectedCategories
+    .map((category) => {
+      const active = state.activePopover === category.id;
+      const hasValue = hasSelectedValue(category.id);
+      return `
+        <div class="chip-anchor" data-chip-anchor>
+          <button
+            class="filter-chip ${hasValue ? "is-active" : ""}"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="${active}"
+            data-chip="${category.id}"
+          >
+            ${getChipLabel(category)}
+            <span class="${category.type === "date" ? "chip-icon" : "caret"}" aria-hidden="true"></span>
+          </button>
+          ${active ? getPopoverMarkup(category) : ""}
+        </div>
+      `;
+    })
+    .join("");
+
+  elements.chipRow.querySelectorAll("[data-chip]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const id = button.dataset.chip;
+      state.activePopover = state.activePopover === id ? null : id;
+      setCategoryMenuOpen(false);
+      renderChips();
+    });
+  });
+
+  wirePopoverEvents();
 }
 
-function getConversationMarkup(item) {
-  const assignee = filterGroups.assignee.find((person) => person.id === item.assignee);
-  const priorityClass =
-    item.priority === "High" ? "" : item.priority === "Medium" ? "yellow" : "green";
+function getChipLabel(category) {
+  const value = state.values[category.id];
+
+  if (category.type === "date" && value.preset) {
+    return `${category.label}: ${value.preset}`;
+  }
+
+  if (category.type !== "date" && value.selected.size > 0) {
+    return `${category.label}: ${value.selected.size}`;
+  }
+
+  return category.label;
+}
+
+function getPopoverMarkup(category) {
+  if (category.type === "date") {
+    const value = state.values[category.id];
+    return `
+      <div class="value-popover wide" data-popover="${category.id}" role="dialog" aria-label="${category.label} values">
+        <div class="date-panel">
+          <div class="date-grid">
+            <input class="date-field" type="text" value="${value.from}" placeholder="From" data-date-field="from" />
+            <input class="date-field" type="text" value="${value.to}" placeholder="To" data-date-field="to" />
+          </div>
+          <div class="preset-list">
+            ${category.presets
+              .map(
+                (preset) => `
+                  <button class="preset-button ${value.preset === preset ? "is-selected" : ""}" type="button" data-preset="${preset}">
+                    ${preset}
+                  </button>
+                `,
+              )
+              .join("")}
+          </div>
+        </div>
+        ${getPopoverFooter(category.id)}
+      </div>
+    `;
+  }
+
+  const value = state.values[category.id];
+  const query = value.query.toLowerCase();
+  const options = category.options.filter((option) => option.toLowerCase().includes(query));
 
   return `
-    <article class="conversation-card">
-      <div>
-        <h3>${item.title}</h3>
-        <p>${item.preview}</p>
+    <div class="value-popover" data-popover="${category.id}" role="dialog" aria-label="${category.label} values">
+      ${
+        category.type === "search-list"
+          ? `
+            <div class="popover-toolbar">
+              <label class="popover-search">
+                <input type="search" value="${value.query}" placeholder="${category.searchPlaceholder}" data-value-search />
+              </label>
+              <div class="popover-tools" aria-hidden="true">
+                <span class="tool-button">=</span>
+                <span class="tool-button">#</span>
+              </div>
+            </div>
+          `
+          : ""
+      }
+      <div class="popover-title">Selected ${category.label.toLowerCase()}</div>
+      <div class="value-list">
+        ${
+          options.length
+            ? options
+                .map(
+                  (option) => `
+                    <label class="checkbox-row">
+                      <input type="checkbox" value="${option}" ${value.selected.has(option) ? "checked" : ""} data-value-option />
+                      <span class="box" aria-hidden="true">&#10003;</span>
+                      <span>${option}</span>
+                    </label>
+                  `,
+                )
+                .join("")
+            : '<div class="empty-state">No options found</div>'
+        }
       </div>
-      <div class="meta-stack" aria-label="Conversation metadata">
-        <span class="pill ${priorityClass}">${item.priority}</span>
-        <span class="pill green">${item.status}</span>
-        <span>${assignee.label} &middot; ${item.due}</span>
-      </div>
-    </article>
+      ${getPopoverFooter(category.id)}
+    </div>
   `;
 }
 
-function filterItems(selection) {
-  const quickPredicates = [...selection.quick].map(
-    (id) => filterGroups.quick.find((option) => option.id === id).predicate,
-  );
-  const selectedStatuses = getSelectedValues(selection.status, filterGroups.status);
-  const selectedPriorities = getSelectedValues(selection.priority, filterGroups.priority);
+function getPopoverFooter(categoryId) {
+  return `
+    <div class="popover-footer">
+      <button class="text-button danger" type="button" data-value-reset="${categoryId}">Reset</button>
+      <span class="footer-divider" aria-hidden="true"></span>
+      <button class="text-button primary" type="button" data-value-apply="${categoryId}">Apply</button>
+    </div>
+  `;
+}
 
-  return conversations.filter((item) => {
-    const matchesQuick =
-      quickPredicates.length === 0 || quickPredicates.some((predicate) => predicate(item));
-    const matchesStatus =
-      selectedStatuses.length === 0 || selectedStatuses.includes(item.status);
-    const matchesPriority =
-      selectedPriorities.length === 0 || selectedPriorities.includes(item.priority);
-    const matchesAssignee =
-      selection.assignee.size === 0 || selection.assignee.has(item.assignee);
+function wirePopoverEvents() {
+  const popover = elements.chipRow.querySelector("[data-popover]");
+  if (!popover) {
+    return;
+  }
 
-    return matchesQuick && matchesStatus && matchesPriority && matchesAssignee;
+  popover.addEventListener("click", (event) => event.stopPropagation());
+  const category = categories.find((item) => item.id === popover.dataset.popover);
+  const value = state.values[category.id];
+
+  popover.querySelectorAll("[data-value-option]").forEach((input) => {
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        value.selected.add(input.value);
+      } else {
+        value.selected.delete(input.value);
+      }
+      renderChips();
+      renderTable();
+    });
+  });
+
+  const search = popover.querySelector("[data-value-search]");
+  if (search) {
+    search.addEventListener("input", (event) => {
+      value.query = event.target.value;
+      renderChips();
+      const nextSearch = elements.chipRow.querySelector("[data-value-search]");
+      nextSearch.focus();
+      nextSearch.setSelectionRange(nextSearch.value.length, nextSearch.value.length);
+    });
+  }
+
+  popover.querySelectorAll("[data-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      value.preset = button.dataset.preset;
+      renderChips();
+      renderTable();
+    });
+  });
+
+  popover.querySelectorAll("[data-date-field]").forEach((input) => {
+    input.addEventListener("input", () => {
+      value[input.dataset.dateField] = input.value;
+      value.preset = "";
+      renderTable();
+    });
+  });
+
+  popover.querySelector("[data-value-reset]").addEventListener("click", () => {
+    resetCategoryValue(category.id);
+    renderChips();
+    renderTable();
+  });
+
+  popover.querySelector("[data-value-apply]").addEventListener("click", () => {
+    state.activePopover = null;
+    renderChips();
+    renderTable();
   });
 }
 
-function getSelectedValues(selectedIds, options) {
-  return [...selectedIds].map((id) => options.find((option) => option.id === id).value);
+function renderTable() {
+  const filteredRows = tableRows.filter((row) => {
+    const matchesSearch =
+      !state.tableQuery ||
+      row.id.toLowerCase().includes(state.tableQuery) ||
+      row.url.toLowerCase().includes(state.tableQuery);
+
+    const matchesValues = categories.every((category) => {
+      if (!state.selectedCategories.has(category.id)) {
+        return true;
+      }
+
+      const value = state.values[category.id];
+      if (category.type === "date") {
+        return true;
+      }
+
+      if (value.selected.size === 0) {
+        return true;
+      }
+
+      return value.selected.has(getRowValue(row, category.id));
+    });
+
+    return matchesSearch && matchesValues;
+  });
+
+  elements.tableBody.innerHTML = filteredRows.length
+    ? filteredRows.map(getRowMarkup).join("")
+    : '<tr><td colspan="5" class="empty-state">No matching bets found</td></tr>';
 }
 
-function getSelectedOptions(selection) {
-  return Object.entries(selection).flatMap(([group, selected]) =>
-    [...selected].map((id) => ({
-      group,
-      option: filterGroups[group].find((option) => option.id === id),
-    })),
-  );
+function getRowMarkup(row) {
+  return `
+    <tr>
+      <td>${row.id}</td>
+      <td>${row.playerName}</td>
+      <td>${row.url}</td>
+      <td>
+        <span class="status-cell">
+          <span class="status-spinner" aria-hidden="true"></span>
+          <span>Status</span>
+        </span>
+      </td>
+      <td>${row.date}</td>
+    </tr>
+  `;
 }
 
-function countSelected(selection) {
-  return Object.values(selection).reduce((count, selected) => count + selected.size, 0);
+function getRowValue(row, categoryId) {
+  const keyByCategory = {
+    player: "player",
+    betType: "betType",
+    currency: "currency",
+    currentStatus: "status",
+    historicalStatus: "historicalStatus",
+    eventId: "eventId",
+  };
+
+  return row[keyByCategory[categoryId]];
+}
+
+function setCategoryMenuOpen(isOpen) {
+  state.categoryMenuOpen = isOpen;
+  elements.categoryMenu.hidden = !isOpen;
+  elements.filterButton.setAttribute("aria-expanded", String(isOpen));
+  renderCategoryMenu();
+}
+
+function hasSelectedValue(categoryId) {
+  const category = categories.find((item) => item.id === categoryId);
+  const value = state.values[categoryId];
+
+  if (category.type === "date") {
+    return Boolean(value.preset || value.from || value.to);
+  }
+
+  return value.selected.size > 0;
+}
+
+function resetCategoryValue(categoryId) {
+  const category = categories.find((item) => item.id === categoryId);
+  state.values[categoryId] =
+    category.type === "date" ? { preset: "", from: "", to: "" } : { selected: new Set(), query: "" };
+}
+
+function resetAllValues() {
+  categories.forEach((category) => resetCategoryValue(category.id));
 }

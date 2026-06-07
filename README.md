@@ -1,6 +1,6 @@
-# Friday filters prototype
+# Friday filters flow prototype
 
-A dependency-free static prototype for the filter redesign interaction.
+A dependency-free static prototype for the Figma filter redesign flow.
 
 ## Run it
 
@@ -14,9 +14,10 @@ Then visit `http://localhost:4173`.
 
 ## Interaction notes
 
-- Open the filter panel from the toolbar.
-- Toggle quick filters, statuses, priorities, and assignees in a draft state.
-- Review the live result count in the panel footer.
-- Apply filters to update the active chips and conversation list.
-- Remove individual active chips, clear the draft, or reset all filters.
-- On narrow screens, the panel behaves like a bottom sheet.
+- Open the compact `Filters` dropdown at the top-left of the table.
+- Select filter categories to add inline chips to the toolbar.
+- Use each chip to open its value popover.
+- Player and Event ID use searchable checkbox lists.
+- Period uses date fields plus preset shortcuts.
+- Bet Type, Currency, Current Status, and Historical Status use compact lists.
+- Reset/Apply actions are available inside each popover, matching the Figma flow.
