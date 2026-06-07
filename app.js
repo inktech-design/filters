@@ -81,6 +81,7 @@ const tableRows = Array.from({ length: 20 }, (_, index) => {
 const state = {
   categoryMenuOpen: false,
   selectedCategories: new Set(),
+  selectedPlayersVisible: false,
   activePopover: null,
   values: Object.fromEntries(
     categories.map((category) => [
@@ -279,7 +280,7 @@ function getPopoverMarkup(category) {
   const options = category.options.filter((option) => option.toLowerCase().includes(query));
 
   return `
-    <div class="value-popover" data-popover="${category.id}" role="dialog" aria-label="${category.label} values">
+    <div class="value-popover ${category.id === "player" ? "with-selected-block" : ""}" data-popover="${category.id}" role="dialog" aria-label="${category.label} values">
       ${
         category.type === "search-list"
           ? `
@@ -295,6 +296,7 @@ function getPopoverMarkup(category) {
           `
           : ""
       }
+      ${category.id === "player" ? getSelectedPlayersBlock(value) : ""}
       <div class="popover-title">Selected ${category.label.toLowerCase()}</div>
       <div class="value-list">
         ${
@@ -318,6 +320,44 @@ function getPopoverMarkup(category) {
   `;
 }
 
+function getSelectedPlayersBlock(value) {
+  const selectedPlayers = [...value.selected];
+  const isVisible = state.selectedPlayersVisible;
+
+  return `
+    <section class="selected-player-block" aria-label="Selected players">
+      <div class="selected-player-header">
+        <span>Selected players</span>
+        <button
+          class="selected-player-toggle"
+          type="button"
+          aria-expanded="${isVisible}"
+          aria-controls="selected-player-list"
+          data-selected-players-toggle
+        >
+          ${isVisible ? "Hide" : "Show"} (${selectedPlayers.length})
+        </button>
+      </div>
+      <div class="selected-player-list" id="selected-player-list" ${isVisible ? "" : "hidden"}>
+        ${
+          selectedPlayers.length
+            ? selectedPlayers
+                .map(
+                  (player) => `
+                    <span class="selected-player-pill">
+                      ${player}
+                      <button type="button" aria-label="Remove ${player}" data-selected-player-remove="${player}">&times;</button>
+                    </span>
+                  `,
+                )
+                .join("")
+            : '<span class="selected-player-empty">No players selected</span>'
+        }
+      </div>
+    </section>
+  `;
+}
+
 function getPopoverFooter(categoryId) {
   return `
     <div class="popover-footer">
@@ -337,6 +377,19 @@ function wirePopoverEvents() {
   popover.addEventListener("click", (event) => event.stopPropagation());
   const category = categories.find((item) => item.id === popover.dataset.popover);
   const value = state.values[category.id];
+
+  popover.querySelector("[data-selected-players-toggle]")?.addEventListener(
+    "click",
+    handleSelectedPlayersVisibilityToggle,
+  );
+
+  popover.querySelectorAll("[data-selected-player-remove]").forEach((button) => {
+    button.addEventListener("click", () => {
+      value.selected.delete(button.dataset.selectedPlayerRemove);
+      renderChips();
+      renderTable();
+    });
+  });
 
   popover.querySelectorAll("[data-value-option]").forEach((input) => {
     input.addEventListener("change", () => {
@@ -388,6 +441,11 @@ function wirePopoverEvents() {
     renderChips();
     renderTable();
   });
+}
+
+function handleSelectedPlayersVisibilityToggle() {
+  state.selectedPlayersVisible = !state.selectedPlayersVisible;
+  renderChips();
 }
 
 function renderTable() {
